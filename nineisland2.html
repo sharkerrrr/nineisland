@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>九宫格卡坦岛</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 30%, #4facfe 70%, #00f2fe 100%);
+            min-height: 100vh;
+            padding: 10px;
+            color: #2c5530;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+                font-size: 14px;
+            }
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 80% 20%, rgba(135, 206, 235, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(0, 191, 255, 0.15) 0%, transparent 60%),
+                radial-gradient(circle at 60% 80%, rgba(173, 216, 230, 0.1) 0%, transparent 45%);
+            pointer-events: none;
+            z-index: -1;
+            animation: oceanWaves 12s ease-in-out infinite;
+        }
+        
+        @keyframes oceanWaves {
+            0%, 100% { opacity: 1; transform: translateY(0px); }
+            50% { opacity: 0.8; transform: translateY(-5px); }
+        }
+        
+        .game-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 248, 220, 0.95);
+            border: 3px solid #8B4513;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 
+                0 0 30px rgba(139, 69, 19, 0.3),
+                0 0 60px rgba(0, 100, 150, 0.2),
+                inset 0 0 30px rgba(255, 248, 220, 0.3);
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+        
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 15px;
+                border-radius: 15px;
+                border-width: 2px;
+            }
+        }
+        
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #8B4513, #D2691E, #CD853F, #8B4513);
+            border-radius: 20px;
+            z-index: -1;
+            animation: sandGlow 4s ease-in-out infinite;
+        }
+        
+        @keyframes sandGlow {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 0.9; }
+        }
+        
+        .game-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .game-title {
+            font-size: 4.5rem;
+            color: #2E8B57;
+            margin-bottom: 15px;
+            text-shadow: 
+                2px 2px 4px rgba(139, 69, 19, 0.5),
+                0 0 20px rgba(46, 139, 87, 0.3),
+                0 0 40px rgba(46, 139, 87, 0.2);
+            font-weight: 900;
+            letter-spacing: 5px;
+            background: linear-gradient(45deg, #2E8B57, #20B2AA, #4682B4, #2E8B57);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: islandShimmer 3s ease-in-out infinite;
+        }
+        
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 2.5rem;
+                letter-spacing: 2px;
+                margin-bottom: 10px;
+            }
+        }
+        
+        @keyframes islandShimmer {
+            0%, 100% { 
+                background-position: 0% 50%;
+                text-shadow: 2px 2px 4px rgba(139, 69, 19, 0.5), 0 0 20px rgba(46, 139, 87, 0.3);
+            }
+            50% { 
+                background-position: 100% 50%;
+                text-shadow: 2px 2px 4px rgba(139, 69, 19, 0.7), 0 0 30px rgba(46, 139, 87, 0.5);
+            }
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .game-info {
+                flex-direction: column;
+                gap: 10px;
+                margin-bottom: 15px;
+            }
+        }
+        
+        .player-info, .game-status {
+            background: rgba(245, 245, 220, 0.9);
+            border: 2px solid #8B4513;
+            padding: 20px;
+            border-radius: 15px;
+            flex: 1;
+            box-shadow: 
+                0 0 15px rgba(139, 69, 19, 0.3),
+                inset 0 0 15px rgba(255, 248, 220, 0.2);
+            backdrop-filter: blur(5px);
+        }
+        
+        @media (max-width: 768px) {
+            .player-info, .game-status {
+                padding: 12px;
+                border-radius: 10px;
+            }
+        }
+        
+        .current-player {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #8B4513;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(139, 69, 19, 0.3);
+        }
+        
+        .resources {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .resource {
+            background: rgba(139, 69, 19, 0.1);
+            border: 1px solid #8B4513;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            color: #2E8B57;
+            text-shadow: 1px 1px 2px rgba(139, 69, 19, 0.2);
+            box-shadow: 0 0 8px rgba(139, 69, 19, 0.2);
+        }
+        
+        .card-item {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid #DAA520;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #B8860B;
+            margin: 2px 0;
+            text-shadow: 1px 1px 1px rgba(218, 165, 32, 0.3);
+            box-shadow: 0 0 6px rgba(218, 165, 32, 0.2);
+        }
+        
+        .cards-section {
+            background: rgba(255, 248, 220, 0.3);
+            border-radius: 8px;
+            padding: 8px;
+        }
+        
+        .game-board-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .game-board {
+            position: relative;
+            width: 600px;
+            height: 600px;
+            background: rgba(135, 206, 235, 0.3);
+            border: 3px solid #4682B4;
+            border-radius: 20px;
+            padding: 50px;
+            box-shadow: 
+                0 0 25px rgba(70, 130, 180, 0.4),
+                inset 0 0 25px rgba(173, 216, 230, 0.2);
+        }
+        
+        @media (max-width: 768px) {
+            .game-board {
+                width: 320px;
+                height: 320px;
+                padding: 25px;
+                border-radius: 15px;
+                border-width: 2px;
+            }
+        }
+        
+        .tiles-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+            height: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            .tiles-grid {
+                gap: 10px;
+            }
+        }
+        
+        .tile {
+            position: relative;
+            border: 2px solid #8B4513;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1rem;
+            color: #2c5530;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+            transition: all 0.3s;
+            box-shadow: inset 0 0 15px rgba(139, 69, 19, 0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .tile {
+                font-size: 0.7rem;
+                border-radius: 8px;
+                border-width: 1px;
+            }
+        }
+        
+        .tile.active {
+            border-color: #FFD700;
+            color: #B8860B;
+            box-shadow: 
+                0 0 20px #FFD700,
+                inset 0 0 20px rgba(255, 215, 0, 0.3);
+            animation: islandGlow 1s infinite;
+        }
+        
+        @keyframes islandGlow {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 0 20px #FFD700, inset 0 0 20px rgba(255, 215, 0, 0.3);
+            }
+            50% { 
+                transform: scale(1.03);
+                box-shadow: 0 0 30px #FFD700, inset 0 0 30px rgba(255, 215, 0, 0.5);
+            }
+        }
+        
+        /* 据点样式 */
+        .settlement {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(139, 69, 19, 0.6);
+            border: 2px solid #8B4513;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+            box-shadow: 0 0 8px rgba(139, 69, 19, 0.4);
+        }
+        
+        @media (max-width: 768px) {
+            .settlement {
+                width: 12px;
+                height: 12px;
+                border-width: 1px;
+            }
+        }
+        
+        .settlement:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 15px rgba(139, 69, 19, 0.6);
+        }
+        
+        .settlement.player {
+            background: #DC143C;
+            border-color: #B22222;
+            box-shadow: 0 0 12px rgba(220, 20, 60, 0.6);
+        }
+        
+        .settlement.ai {
+            background: #4169E1;
+            border-color: #191970;
+            box-shadow: 0 0 12px rgba(65, 105, 225, 0.6);
+        }
+        
+        .settlement.house {
+            border-radius: 20%;
+            width: 24px;
+            height: 24px;
+        }
+        
+        @media (max-width: 768px) {
+            .settlement.house {
+                width: 14px;
+                height: 14px;
+            }
+        }
+        
+        .settlement.player.house {
+            background: #DC143C;
+            border-color: #B22222;
+            box-shadow: 0 0 15px rgba(220, 20, 60, 0.7);
+        }
+        
+        .settlement.ai.house {
+            background: #4169E1;
+            border-color: #191970;
+            box-shadow: 0 0 15px rgba(65, 105, 225, 0.7);
+        }
+        
+        /* 道路样式 */
+        .road {
+            position: absolute;
+            background: rgba(139, 69, 19, 0.5);
+            border: 1px solid #8B4513;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 5;
+            box-shadow: 0 0 4px rgba(139, 69, 19, 0.3);
+        }
+        
+        .road:hover {
+            background: rgba(139, 69, 19, 0.7);
+            box-shadow: 0 0 8px rgba(139, 69, 19, 0.5);
+        }
+        
+        .road.player {
+            background: #DC143C;
+            border-color: #B22222;
+            box-shadow: 0 0 8px rgba(220, 20, 60, 0.5);
+        }
+        
+        .road.ai {
+            background: #4169E1;
+            border-color: #191970;
+            box-shadow: 0 0 8px rgba(65, 105, 225, 0.5);
+        }
+        
+        .road.horizontal {
+            height: 6px;
+            width: 148px;
+        }
+        
+        .road.vertical {
+            width: 6px;
+            height: 148px;
+        }
+        
+        @media (max-width: 768px) {
+            .road.horizontal {
+                height: 3px;
+                width: 78px;
+            }
+            
+            .road.vertical {
+                width: 3px;
+                height: 78px;
+            }
+        }
+        
+        .controls {
+            text-align: center;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                gap: 5px;
+                margin-top: 10px;
+            }
+        }
+        
+        .btn {
+            background: rgba(245, 245, 220, 0.9);
+            border: 2px solid #8B4513;
+            color: #2E8B57;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px rgba(139, 69, 19, 0.3);
+            text-shadow: 1px 1px 2px rgba(139, 69, 19, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        @media (max-width: 768px) {
+            .btn {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+                border-radius: 15px;
+                margin: 2px;
+            }
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(139, 69, 19, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(139, 69, 19, 0.5);
+            background: rgba(255, 248, 220, 0.95);
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 0 5px rgba(139, 69, 19, 0.1);
+        }
+        
+        .btn.action {
+            border-color: #228B22;
+            color: #228B22;
+            text-shadow: 1px 1px 2px rgba(34, 139, 34, 0.2);
+            box-shadow: 0 0 10px rgba(34, 139, 34, 0.3);
+        }
+        
+        .btn.action:hover {
+            box-shadow: 0 0 15px rgba(34, 139, 34, 0.5);
+            background: rgba(240, 255, 240, 0.95);
+        }
+        
+        .btn.upgrade {
+            border-color: #FF8C00;
+            color: #FF8C00;
+            text-shadow: 1px 1px 2px rgba(255, 140, 0, 0.2);
+            box-shadow: 0 0 10px rgba(255, 140, 0, 0.3);
+        }
+        
+        .btn.upgrade:hover {
+            box-shadow: 0 0 15px rgba(255, 140, 0, 0.5);
+            background: rgba(255, 248, 220, 0.95);
+        }
+        
+        .log {
+            background: rgba(245, 245, 220, 0.95);
+            border: 2px solid #8B4513;
+            color: #2E8B57;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            box-shadow: 
+                0 0 15px rgba(139, 69, 19, 0.2),
+                inset 0 0 15px rgba(255, 248, 220, 0.1);
+            font-family: 'Georgia', serif;
+        }
+        
+        .log-entry {
+            margin-bottom: 8px;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(139, 69, 19, 0.2);
+            text-shadow: 1px 1px 1px rgba(139, 69, 19, 0.1);
+        }
+        
+        .phase-indicator {
+            text-align: center;
+            background: #3498db;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        
+        .resource-colors {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .resource-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #34495e;
+        }
+        
+        .gold { background: #FFD700; }
+        .wood { background: #228B22; }
+        .cement { background: #708090; }
+        .empty { background: #87CEEB; }
+        
+        /* 胜利弹窗样式 */
+        .victory-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        .victory-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.5s ease-out;
+            max-width: 400px;
+            width: 90%;
+        }
+        
+        .victory-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .victory-title.player-win {
+            color: #e74c3c;
+        }
+        
+        .victory-title.ai-win {
+            color: #3498db;
+        }
+        
+        .victory-message {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+        
+        .victory-score {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            color: #7f8c8d;
+        }
+        
+        .victory-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 0 10px;
+        }
+        
+        .victory-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1 class="game-title">🏝️ 九宫岛</h1>
+        </div>
+        
+        <div class="phase-indicator" id="phaseIndicator">
+            准备开始游戏
+        </div>
+        
+        <div class="game-info">
+            <div class="player-info">
+                <div class="current-player" id="currentPlayer">当前玩家: 玩家</div>
+                <div class="resources" id="playerResources">
+                    <div class="resource">🥇 金矿: <span id="playerGold">0</span></div>
+                    <div class="resource">🪵 木头: <span id="playerWood">0</span></div>
+                    <div class="resource">🧱 水泥: <span id="playerCement">0</span></div>
+                </div>
+                <div style="margin-top: 10px;">
+                    <div>据点: <span id="playerSettlements">0</span> | 房子: <span id="playerHouses">0</span></div>
+                    <div>道路: <span id="playerRoads">0</span></div>
+                    <div style="font-size: 1.2rem; font-weight: bold; color: #e74c3c; margin-top: 5px;">
+                        得分: <span id="playerScore">0</span>/25
+                    </div>
+                </div>
+                <div class="cards-section" style="margin-top: 15px; padding-top: 10px; border-top: 1px solid #8B4513;">
+                    <div style="font-weight: bold; margin-bottom: 5px;">🎴 功能卡:</div>
+                    <div class="player-cards">
+                        <div class="card-item">🌟 万能: <span id="playerUniversalCards">0</span></div>
+                        <div class="card-item">⚔️ 抢占: <span id="playerStealCards">0</span></div>
+                        <div class="card-item">🏆 得分: <span id="playerScoreCards">0</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="game-status">
+                <div><strong>回合数:</strong> <span id="turnCount">1</span></div>
+                <div><strong>游戏阶段:</strong> <span id="gamePhase">初始放置</span></div>
+                <div><strong>上次骰子:</strong> <span id="lastDice">-</span></div>
+                <div style="margin-top: 10px;">
+                    <div><strong>AI据点:</strong> <span id="aiSettlements">0</span></div>
+                    <div><strong>AI道路:</strong> <span id="aiRoads">0</span></div>
+                    <div style="font-size: 1.2rem; font-weight: bold; color: #3498db; margin-top: 5px;">
+                        <strong>AI得分:</strong> <span id="aiScore">0</span>/25
+                    </div>
+                </div>
+                <div class="cards-section" style="margin-top: 15px; padding-top: 10px; border-top: 1px solid #8B4513;">
+                    <div style="font-weight: bold; margin-bottom: 5px;">🎴 卡片库存:</div>
+                    <div class="remaining-cards">
+                        <div class="card-item">🌟 万能: <span id="remainingUniversal">5</span></div>
+                        <div class="card-item">⚔️ 抢占: <span id="remainingSteal">5</span></div>
+                        <div class="card-item">🏆 得分: <span id="remainingScore">5</span></div>
+                    </div>
+                    <div style="margin-top: 5px; font-size: 0.9rem; color: #666;">
+                        AI卡片: 🌟<span id="aiUniversalCards">0</span> ⚔️<span id="aiStealCards">0</span> 🏆<span id="aiScoreCards">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="resource-colors">
+            <div class="resource-color gold" title="金矿"></div>
+            <div class="resource-color wood" title="木头"></div>
+            <div class="resource-color cement" title="水泥"></div>
+            <div class="resource-color empty" title="空白地"></div>
+        </div>
+        
+        <div class="game-board-container">
+            <div class="game-board" id="gameBoard">
+                <!-- 游戏板将通过JavaScript生成 -->
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn" id="rollDiceBtn" onclick="rollDice()" style="display: none;">🎲 掷骰子</button>
+            <button class="btn action" id="buildSettlementBtn" onclick="buildSettlement()" style="display: none;">🏠 建造据点 (2木头)</button>
+            <button class="btn action" id="buildRoadBtn" onclick="buildRoad()" style="display: none;">🛤️ 建造道路 (2水泥)</button>
+            <button class="btn upgrade" id="upgradeBtn" onclick="upgradeSettlement()" style="display: none;">🏰 升级房子 (2金矿)</button>
+            <button class="btn" id="skipBtn" onclick="skipTurn()" style="display: none;">⏭️ 跳过</button>
+            <button class="btn" id="startGameBtn" onclick="startGame()">🎮 开始游戏</button>
+            <button class="btn" onclick="resetGame()" style="margin-left: auto;">🔄 重新开始</button>
+        </div>
+        
+        <!-- 功能卡控制区 -->
+        <div class="card-controls" id="cardControls" style="display: none;">
+            <div style="text-align: center; margin: 20px 0;">
+                <h3 style="color: #B8860B; margin-bottom: 15px;">🎴 功能卡操作</h3>
+                <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 15px;">
+                    <!-- 兑换功能卡 -->
+                    <button class="btn" id="exchangeUniversalBtn" onclick="exchangeCard('universal')" style="background: rgba(255, 215, 0, 0.2); border-color: #DAA520; color: #B8860B;">
+                        🌟 兑换万能卡 (10个同材料)
+                    </button>
+                    <button class="btn" id="exchangeStealBtn" onclick="exchangeCard('steal')" style="background: rgba(220, 20, 60, 0.2); border-color: #DC143C; color: #B22222;">
+                        ⚔️ 兑换抢占卡 (15个同材料)
+                    </button>
+                    <button class="btn" id="exchangeScoreBtn" onclick="exchangeCard('score')" style="background: rgba(255, 140, 0, 0.2); border-color: #FF8C00; color: #FF8C00;">
+                        🏆 兑换得分卡 (15个任意材料)
+                    </button>
+                </div>
+                <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+                    <!-- 使用功能卡 -->
+                    <button class="btn" id="useUniversalBtn" onclick="useCard('universal')" style="background: rgba(255, 215, 0, 0.3); border-color: #DAA520; color: #B8860B;">
+                        🌟 使用万能卡
+                    </button>
+                    <button class="btn" id="useStealBtn" onclick="useCard('steal')" style="background: rgba(220, 20, 60, 0.3); border-color: #DC143C; color: #B22222;">
+                        ⚔️ 使用抢占卡
+                    </button>
+                    <button class="btn" id="useScoreBtn" onclick="useCard('score')" style="background: rgba(255, 140, 0, 0.3); border-color: #FF8C00; color: #FF8C00;">
+                        🏆 使用得分卡 (+1分)
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="log" id="gameLog">
+            <div class="log-entry">欢迎来到九宫格卡坦岛！点击开始游戏。</div>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态
+        let gameState = {
+            currentPlayer: 'player',
+            phase: 'setup', // 'setup', 'playing'
+            turnCount: 1,
+            setupRound: 1, // 1-4 (每个玩家2轮初始放置)
+            setupActions: { settlement: false, road: false },
+            playerResources: { gold: 0, wood: 0, cement: 0 },
+            aiResources: { gold: 0, wood: 0, cement: 0 },
+            settlements: {}, // 据点占领状态
+            roads: {}, // 道路占领状态
+            tiles: [], // 地块信息
+            lastDice: null,
+            buildMode: null, // 'settlement', 'road', 'upgrade', 'steal'
+            hasRolledDice: false, // 每回合是否已掷骰子
+            playerScore: 0, // 玩家得分
+            aiScore: 0, // AI得分
+            gameWon: false, // 游戏是否结束
+            // 功能卡系统
+            cards: {
+                universal: 5, // 万能卡总量
+                steal: 5, // 抢占卡总量
+                score: 5 // 得分卡总量
+            },
+            playerCards: {
+                universal: 0, // 玩家万能卡
+                steal: 0, // 玩家抢占卡
+                score: 0 // 玩家得分卡
+            },
+            aiCards: {
+                universal: 0, // AI万能卡
+                steal: 0, // AI抢占卡
+                score: 0 // AI得分卡
+            },
+            hasUsedCard: false // 本回合是否已使用功能卡
+        };
+        
+        // 资源配置
+        const resourceTypes = ['gold', 'wood', 'wood', 'cement', 'cement', 'cement', 'empty', 'empty', 'empty'];
+        const resourceNames = {
+            gold: '🏆 黄金',
+            wood: '🌴 椰林',
+            cement: '🪨 石矿',
+            empty: '🌊 海域'
+        };
+        const resourceColors = {
+            gold: '#FFD700',
+            wood: '#228B22', 
+            cement: '#708090',
+            empty: '#87CEEB'
+        };
+        
+        // 据点位置映射 - 16个据点按4x4网格排列，间距168像素
+        const settlementPositions = {
+            // 第一排据点（1-4）
+            0: { x: 32, y: 32 },     // 据点1
+            1: { x: 200, y: 32 },    // 据点2
+            2: { x: 368, y: 32 },    // 据点3
+            3: { x: 536, y: 32 },    // 据点4
+            
+            // 第二排据点（5-8）
+            4: { x: 32, y: 200 },    // 据点5
+            5: { x: 200, y: 200 },   // 据点6
+            6: { x: 368, y: 200 },   // 据点7
+            7: { x: 536, y: 200 },   // 据点8
+            
+            // 第三排据点（9-12）
+            8: { x: 32, y: 368 },    // 据点9
+            9: { x: 200, y: 368 },   // 据点10
+            10: { x: 368, y: 368 },  // 据点11
+            11: { x: 536, y: 368 },  // 据点12
+            
+            // 第四排据点（13-16）
+            12: { x: 32, y: 536 },   // 据点13
+            13: { x: 200, y: 536 },  // 据点14
+            14: { x: 368, y: 536 },  // 据点15
+            15: { x: 536, y: 536 }   // 据点16
+        };
+        
+        // 手机端据点位置映射 - 缩小版本
+        const mobileSettlementPositions = {
+            // 第一排据点（1-4）
+            0: { x: 17, y: 17 },     // 据点1
+            1: { x: 106, y: 17 },    // 据点2
+            2: { x: 195, y: 17 },    // 据点3
+            3: { x: 284, y: 17 },    // 据点4
+            
+            // 第二排据点（5-8）
+            4: { x: 17, y: 106 },    // 据点5
+            5: { x: 106, y: 106 },   // 据点6
+            6: { x: 195, y: 106 },   // 据点7
+            7: { x: 284, y: 106 },   // 据点8
+            
+            // 第三排据点（9-12）
+            8: { x: 17, y: 195 },    // 据点9
+            9: { x: 106, y: 195 },   // 据点10
+            10: { x: 195, y: 195 },  // 据点11
+            11: { x: 284, y: 195 },  // 据点12
+            
+            // 第四排据点（13-16）
+            12: { x: 17, y: 284 },   // 据点13
+            13: { x: 106, y: 284 },  // 据点14
+            14: { x: 195, y: 284 },  // 据点15
+            15: { x: 284, y: 284 }   // 据点16
+        };
+        
+        // 道路连接映射 - 基于据点位置精确连接
+        const roadConnections = [
+            // 第一排水平道路 (据点0-3)
+            { from: 0, to: 1, type: 'horizontal', x: 52, y: 42 },       // 据点1到据点2
+            { from: 1, to: 2, type: 'horizontal', x: 220, y: 42 },      // 据点2到据点3
+            { from: 2, to: 3, type: 'horizontal', x: 388, y: 42 },      // 据点3到据点4
+            
+            // 第二排水平道路 (据点4-7)
+            { from: 4, to: 5, type: 'horizontal', x: 52, y: 210 },      // 据点5到据点6
+            { from: 5, to: 6, type: 'horizontal', x: 220, y: 210 },     // 据点6到据点7
+            { from: 6, to: 7, type: 'horizontal', x: 388, y: 210 },     // 据点7到据点8
+            
+            // 第三排水平道路 (据点8-11)
+            { from: 8, to: 9, type: 'horizontal', x: 52, y: 378 },      // 据点9到据点10
+            { from: 9, to: 10, type: 'horizontal', x: 220, y: 378 },    // 据点10到据点11
+            { from: 10, to: 11, type: 'horizontal', x: 388, y: 378 },   // 据点11到据点12
+            
+            // 第四排水平道路 (据点12-15)
+            { from: 12, to: 13, type: 'horizontal', x: 52, y: 546 },    // 据点13到据点14
+            { from: 13, to: 14, type: 'horizontal', x: 220, y: 546 },   // 据点14到据点15
+            { from: 14, to: 15, type: 'horizontal', x: 388, y: 546 },   // 据点15到据点16
+            
+            // 第一列垂直道路 (据点0,4,8,12)
+            { from: 0, to: 4, type: 'vertical', x: 42, y: 52 },         // 据点1到据点5
+            { from: 4, to: 8, type: 'vertical', x: 42, y: 220 },        // 据点5到据点9
+            { from: 8, to: 12, type: 'vertical', x: 42, y: 388 },       // 据点9到据点13
+            
+            // 第二列垂直道路 (据点1,5,9,13)
+            { from: 1, to: 5, type: 'vertical', x: 210, y: 52 },        // 据点2到据点6
+            { from: 5, to: 9, type: 'vertical', x: 210, y: 220 },       // 据点6到据点10
+            { from: 9, to: 13, type: 'vertical', x: 210, y: 388 },      // 据点10到据点14
+            
+            // 第三列垂直道路 (据点2,6,10,14)
+            { from: 2, to: 6, type: 'vertical', x: 378, y: 52 },        // 据点3到据点7
+            { from: 6, to: 10, type: 'vertical', x: 378, y: 220 },      // 据点7到据点11
+            { from: 10, to: 14, type: 'vertical', x: 378, y: 388 },     // 据点11到据点15
+            
+            // 第四列垂直道路 (据点3,7,11,15)
+            { from: 3, to: 7, type: 'vertical', x: 546, y: 52 },        // 据点4到据点8
+            { from: 7, to: 11, type: 'vertical', x: 546, y: 220 },      // 据点8到据点12
+            { from: 11, to: 15, type: 'vertical', x: 546, y: 388 }      // 据点12到据点16
+        ];
+        
+        // 手机端道路连接映射 - 缩小版本
+        const mobileRoadConnections = [
+            // 第一排水平道路 (据点0-3)
+            { from: 0, to: 1, type: 'horizontal', x: 29, y: 22 },       // 据点1到据点2
+            { from: 1, to: 2, type: 'horizontal', x: 118, y: 22 },      // 据点2到据点3
+            { from: 2, to: 3, type: 'horizontal', x: 207, y: 22 },      // 据点3到据点4
+            
+            // 第二排水平道路 (据点4-7)
+            { from: 4, to: 5, type: 'horizontal', x: 29, y: 111 },      // 据点5到据点6
+            { from: 5, to: 6, type: 'horizontal', x: 118, y: 111 },     // 据点6到据点7
+            { from: 6, to: 7, type: 'horizontal', x: 207, y: 111 },     // 据点7到据点8
+            
+            // 第三排水平道路 (据点8-11)
+            { from: 8, to: 9, type: 'horizontal', x: 29, y: 200 },      // 据点9到据点10
+            { from: 9, to: 10, type: 'horizontal', x: 118, y: 200 },    // 据点10到据点11
+            { from: 10, to: 11, type: 'horizontal', x: 207, y: 200 },   // 据点11到据点12
+            
+            // 第四排水平道路 (据点12-15)
+            { from: 12, to: 13, type: 'horizontal', x: 29, y: 289 },    // 据点13到据点14
+            { from: 13, to: 14, type: 'horizontal', x: 118, y: 289 },   // 据点14到据点15
+            { from: 14, to: 15, type: 'horizontal', x: 207, y: 289 },   // 据点15到据点16
+            
+            // 第一列垂直道路 (据点0,4,8,12)
+            { from: 0, to: 4, type: 'vertical', x: 22, y: 29 },         // 据点1到据点5
+            { from: 4, to: 8, type: 'vertical', x: 22, y: 118 },        // 据点5到据点9
+            { from: 8, to: 12, type: 'vertical', x: 22, y: 207 },       // 据点9到据点13
+            
+            // 第二列垂直道路 (据点1,5,9,13)
+            { from: 1, to: 5, type: 'vertical', x: 111, y: 29 },        // 据点2到据点6
+            { from: 5, to: 9, type: 'vertical', x: 111, y: 118 },       // 据点6到据点10
+            { from: 9, to: 13, type: 'vertical', x: 111, y: 207 },      // 据点10到据点14
+            
+            // 第三列垂直道路 (据点2,6,10,14)
+            { from: 2, to: 6, type: 'vertical', x: 200, y: 29 },        // 据点3到据点7
+            { from: 6, to: 10, type: 'vertical', x: 200, y: 118 },      // 据点7到据点11
+            { from: 10, to: 14, type: 'vertical', x: 200, y: 207 },     // 据点11到据点15
+            
+            // 第四列垂直道路 (据点3,7,11,15)
+            { from: 3, to: 7, type: 'vertical', x: 289, y: 29 },        // 据点4到据点8
+            { from: 7, to: 11, type: 'vertical', x: 289, y: 118 },      // 据点8到据点12
+            { from: 11, to: 15, type: 'vertical', x: 289, y: 207 }      // 据点12到据点16
+        ];
+        
+        // 据点与地块的关系映射 - 每个据点对应哪些地块
+        const settlementToTiles = {
+            // 地块1 (索引0) 的4个角: 据点0,1,4,5
+            0: [0],          // 据点0 - 地块1左上角
+            1: [0, 1],       // 据点1 - 地块1右上角，地块2左上角
+            4: [0, 3],       // 据点4 - 地块1左下角，地块4左上角
+            5: [0, 1, 3, 4], // 据点5 - 地块1,2,4,5的交汇点
+            
+            // 地块2 (索引1) 的其他角
+            2: [1, 2],       // 据点2 - 地块2右上角，地块3左上角
+            6: [1, 2, 4, 5], // 据点6 - 地块2,3,5,6的交汇点
+            
+            // 地块3 (索引2) 的其他角
+            3: [2],          // 据点3 - 地块3右上角
+            7: [2, 5],       // 据点7 - 地块3右下角，地块6右上角
+            
+            // 地块4 (索引3) 的其他角
+            8: [3, 6],       // 据点8 - 地块4左下角，地块7左上角
+            9: [3, 4, 6, 7], // 据点9 - 地块4,5,7,8的交汇点
+            
+            // 地块5 (索引4) 的其他角
+            10: [4, 5, 7, 8], // 据点10 - 地块5,6,8,9的交汇点
+            
+            // 地块6 (索引5) 的其他角
+            11: [5, 8],      // 据点11 - 地块6右下角，地块9右上角
+            
+            // 地块7 (索引6) 的其他角
+            12: [6],         // 据点12 - 地块7左下角
+            13: [6, 7],      // 据点13 - 地块7右下角，地块8左下角
+            
+            // 地块8 (索引7) 的其他角
+            14: [7, 8],      // 据点14 - 地块8右下角，地块9左下角
+            
+            // 地块9 (索引8) 的其他角
+            15: [8]          // 据点15 - 地块9右下角
+        };
+        
+        // 计算得分
+        function calculateScore(player) {
+            let score = 0;
+            
+            // 统计道路 (1分/条)
+            Object.values(gameState.roads).forEach(owner => {
+                if (owner === player) score += 1;
+            });
+            
+            // 统计据点和房子
+            Object.values(gameState.settlements).forEach(settlement => {
+                if (settlement.owner === player) {
+                    if (settlement.type === 'house') {
+                        score += 3; // 房子3分
+                    } else {
+                        score += 2; // 据点2分
+                    }
+                }
+            });
+            
+            return score;
+        }
+        
+        // 检查胜利条件
+        function checkWinCondition() {
+            const playerScore = calculateScore('player');
+            const aiScore = calculateScore('ai');
+            
+            gameState.playerScore = playerScore;
+            gameState.aiScore = aiScore;
+            
+            if (playerScore >= 25) {
+                gameState.gameWon = true;
+                addLog('🎉 恭喜！玩家获得胜利！');
+                document.getElementById('phaseIndicator').textContent = '🏆 玩家获胜！';
+                document.getElementById('phaseIndicator').style.background = '#27ae60';
+                showVictoryModal('player', playerScore, aiScore);
+                return true;
+            } else if (aiScore >= 25) {
+                gameState.gameWon = true;
+                addLog('😔 AI获得胜利！');
+                document.getElementById('phaseIndicator').textContent = '🤖 AI获胜！';
+                document.getElementById('phaseIndicator').style.background = '#e74c3c';
+                showVictoryModal('ai', aiScore, playerScore);
+                return true;
+            }
+            
+            return false;
+        }
+        
+        // 显示胜利弹窗
+        function showVictoryModal(winner, winnerScore, loserScore) {
+            const modal = document.createElement('div');
+            modal.className = 'victory-modal';
+            modal.id = 'victoryModal';
+            
+            const isPlayerWin = winner === 'player';
+            const winnerName = isPlayerWin ? '玩家' : 'AI';
+            const winnerClass = isPlayerWin ? 'player-win' : 'ai-win';
+            const emoji = isPlayerWin ? '🎉' : '🤖';
+            
+            modal.innerHTML = `
+                <div class="victory-content">
+                    <div class="victory-title ${winnerClass}">${emoji} ${winnerName}获胜！</div>
+                    <div class="victory-message">
+                        ${isPlayerWin ? '恭喜你赢得了这场游戏！' : 'AI赢得了这场游戏，再接再厉！'}
+                    </div>
+                    <div class="victory-score">
+                        最终得分：${winnerName} ${winnerScore}分 - ${isPlayerWin ? 'AI' : '玩家'} ${loserScore}分
+                    </div>
+                    <button class="victory-btn" onclick="closeVictoryModal(); resetGame();">重新开始</button>
+                    <button class="victory-btn" onclick="closeVictoryModal();">继续查看</button>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+        
+        // 关闭胜利弹窗
+        function closeVictoryModal() {
+            const modal = document.getElementById('victoryModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+        
+        // 开始游戏
+        function startGame() {
+            // 随机分配资源
+            const shuffledResources = [...resourceTypes].sort(() => Math.random() - 0.5);
+            gameState.tiles = shuffledResources.map((resource, index) => ({
+                id: index,
+                resource: resource
+            }));
+            
+            gameState.phase = 'setup';
+            gameState.setupRound = 1;
+            gameState.currentPlayer = 'player';
+            gameState.setupActions = { settlement: false, road: false };
+            gameState.hasRolledDice = false;
+            
+            // 隐藏开始游戏按钮
+            document.getElementById('startGameBtn').style.display = 'none';
+            
+            createGameBoard();
+            updateUI();
+            updatePhaseIndicator();
+            addLog('游戏开始！初始放置阶段 - 请选择一个据点位置');
+        }
+        
+        // 创建游戏板
+        function createGameBoard() {
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = '';
+            
+            // 检查是否为手机端
+            const isMobile = window.innerWidth <= 768;
+            const positions = isMobile ? mobileSettlementPositions : settlementPositions;
+            const roads = isMobile ? mobileRoadConnections : roadConnections;
+            
+            // 创建地块网格
+            const tilesGrid = document.createElement('div');
+            tilesGrid.className = 'tiles-grid';
+            
+            for (let i = 0; i < 9; i++) {
+                const tile = document.createElement('div');
+                tile.className = 'tile';
+                tile.style.backgroundColor = resourceColors[gameState.tiles[i].resource];
+                tile.innerHTML = `
+                    <div>${i + 1}号地<br>${resourceNames[gameState.tiles[i].resource]}</div>
+                `;
+                tilesGrid.appendChild(tile);
+            }
+            
+            board.appendChild(tilesGrid);
+            
+            // 创建据点
+            for (let i = 0; i < 16; i++) {
+                const settlement = document.createElement('div');
+                settlement.className = 'settlement';
+                settlement.dataset.id = i;
+                settlement.style.left = positions[i].x + 'px';
+                settlement.style.top = positions[i].y + 'px';
+                settlement.addEventListener('click', () => handleSettlementClick(i));
+                board.appendChild(settlement);
+            }
+            
+            // 创建道路
+            roads.forEach((road, index) => {
+                const roadElement = document.createElement('div');
+                roadElement.className = `road ${road.type}`;
+                roadElement.dataset.id = index;
+                roadElement.style.left = road.x + 'px';
+                roadElement.style.top = road.y + 'px';
+                roadElement.addEventListener('click', () => handleRoadClick(index));
+                board.appendChild(roadElement);
+            });
+        }
+        
+        // 处理据点点击
+        function handleSettlementClick(settlementId) {
+            if (gameState.phase === 'setup') {
+                handleSetupSettlement(settlementId);
+            } else if (gameState.buildMode === 'settlement') {
+                buildSettlementAt(settlementId);
+            } else if (gameState.buildMode === 'upgrade') {
+                upgradeSettlementAt(settlementId);
+            } else if (gameState.buildMode === 'universal') {
+                handleUniversalCardAction(settlementId, 'settlement');
+            } else if (gameState.buildMode === 'steal') {
+                handleStealAction(settlementId, 'settlement');
+            }
+        }
+        
+        // 处理道路点击
+        function handleRoadClick(roadId) {
+            if (gameState.phase === 'setup') {
+                handleSetupRoad(roadId);
+            } else if (gameState.buildMode === 'road') {
+                buildRoadAt(roadId);
+            } else if (gameState.buildMode === 'universal') {
+                handleUniversalCardAction(roadId, 'road');
+            } else if (gameState.buildMode === 'steal') {
+                handleStealAction(roadId, 'road');
+            }
+        }
+        
+        // 初始放置阶段 - 据点
+        function handleSetupSettlement(settlementId) {
+            if (gameState.settlements[settlementId] || gameState.setupActions.settlement) {
+                return;
+            }
+            
+            gameState.settlements[settlementId] = {
+                owner: gameState.currentPlayer,
+                type: 'settlement'
+            };
+            gameState.setupActions.settlement = true;
+            
+            updateSettlementDisplay(settlementId);
+            addLog(`${gameState.currentPlayer === 'player' ? '玩家' : 'AI'} 放置了一个据点`);
+            
+            if (gameState.setupActions.road) {
+                nextSetupTurn();
+            } else {
+                addLog('现在请选择一条道路');
+            }
+            
+            updateUI();
+        }
+        
+        // 初始放置阶段 - 道路
+        function handleSetupRoad(roadId) {
+            if (gameState.roads[roadId] || gameState.setupActions.road) {
+                return;
+            }
+            
+            const road = roadConnections[roadId];
+            const hasAdjacentSettlement = gameState.settlements[road.from]?.owner === gameState.currentPlayer ||
+                                        gameState.settlements[road.to]?.owner === gameState.currentPlayer;
+            
+            if (!hasAdjacentSettlement) {
+                addLog('道路必须连接到你的据点！');
+                return;
+            }
+            
+            gameState.roads[roadId] = gameState.currentPlayer;
+            gameState.setupActions.road = true;
+            
+            updateRoadDisplay(roadId);
+            addLog(`${gameState.currentPlayer === 'player' ? '玩家' : 'AI'} 建造了一条道路`);
+            
+            if (gameState.setupActions.settlement) {
+                nextSetupTurn();
+            } else {
+                addLog('现在请选择一个据点');
+            }
+            
+            updateUI();
+        }
+        
+        // 下一个初始放置回合
+        function nextSetupTurn() {
+            gameState.setupRound++;
+            gameState.setupActions = { settlement: false, road: false };
+            
+            if (gameState.setupRound > 4) {
+                // 初始放置结束，开始正式游戏
+                gameState.phase = 'playing';
+                gameState.currentPlayer = 'player';
+                gameState.turnCount = 3;
+                gameState.hasRolledDice = false;
+                updatePhaseIndicator();
+                addLog('初始放置完成！正式游戏开始，请掷骰子');
+                updateUI();
+                return;
+            }
+            
+            // 切换玩家
+            gameState.currentPlayer = gameState.currentPlayer === 'player' ? 'ai' : 'player';
+            
+            if (gameState.currentPlayer === 'ai') {
+                setTimeout(aiSetupTurn, 1000);
+            } else {
+                addLog(`回合 ${Math.ceil(gameState.setupRound / 2)} - 请选择一个据点`);
+            }
+            
+            updateUI();
+        }
+        
+        // AI初始放置
+        function aiSetupTurn() {
+            // AI选择据点
+            if (!gameState.setupActions.settlement) {
+                const availableSettlements = [];
+                for (let i = 0; i < 16; i++) {
+                    if (!gameState.settlements[i]) {
+                        availableSettlements.push(i);
+                    }
+                }
+                
+                if (availableSettlements.length > 0) {
+                    const chosen = availableSettlements[Math.floor(Math.random() * availableSettlements.length)];
+                    handleSetupSettlement(chosen);
+                }
+            }
+            
+            // AI选择道路
+            setTimeout(() => {
+                if (!gameState.setupActions.road) {
+                    const availableRoads = [];
+                    roadConnections.forEach((road, index) => {
+                        if (!gameState.roads[index]) {
+                            const hasAdjacentSettlement = gameState.settlements[road.from]?.owner === 'ai' ||
+                                                        gameState.settlements[road.to]?.owner === 'ai';
+                            if (hasAdjacentSettlement) {
+                                availableRoads.push(index);
+                            }
+                        }
+                    });
+                    
+                    if (availableRoads.length > 0) {
+                        const chosen = availableRoads[Math.floor(Math.random() * availableRoads.length)];
+                        handleSetupRoad(chosen);
+                    }
+                }
+            }, 1000);
+        }
+        
+        // 掷骰子
+        function rollDice() {
+            if (gameState.hasRolledDice) {
+                addLog('本回合已经掷过骰子了！');
+                return;
+            }
+            
+            const dice = Math.floor(Math.random() * 9) + 1;
+            gameState.lastDice = dice;
+            gameState.hasRolledDice = true;
+            gameState.hasUsedCard = false; // 重置功能卡使用状态
+            
+            // 高亮对应地块
+            document.querySelectorAll('.tile').forEach(tile => tile.classList.remove('active'));
+            document.querySelectorAll('.tile')[dice - 1].classList.add('active');
+            
+            // 分发资源
+            distributeResources(dice - 1);
+            
+            addLog(`🎲 掷出了 ${dice}！${dice}号地产出资源。`);
+            
+            gameState.buildMode = null;
+            updateUI();
+        }
+        
+        // 兑换功能卡
+        function exchangeCard(cardType) {
+            const player = gameState.currentPlayer;
+            const resources = player === 'player' ? gameState.playerResources : gameState.aiResources;
+            const cards = player === 'player' ? gameState.playerCards : gameState.aiCards;
+            
+            if (gameState.cards[cardType] <= 0) {
+                addLog(`${cardType === 'universal' ? '万能卡' : cardType === 'steal' ? '抢占卡' : '得分卡'}已经兑换完了！`);
+                return;
+            }
+            
+            let canExchange = false;
+            let costDescription = '';
+            
+            if (cardType === 'universal') {
+                // 万能卡：10个相同材料
+                if (resources.gold >= 10) {
+                    resources.gold -= 10;
+                    canExchange = true;
+                    costDescription = '10个金矿';
+                } else if (resources.wood >= 10) {
+                    resources.wood -= 10;
+                    canExchange = true;
+                    costDescription = '10个木头';
+                } else if (resources.cement >= 10) {
+                    resources.cement -= 10;
+                    canExchange = true;
+                    costDescription = '10个水泥';
+                }
+            } else if (cardType === 'steal') {
+                // 抢占卡：15个相同材料
+                if (resources.gold >= 15) {
+                    resources.gold -= 15;
+                    canExchange = true;
+                    costDescription = '15个金矿';
+                } else if (resources.wood >= 15) {
+                    resources.wood -= 15;
+                    canExchange = true;
+                    costDescription = '15个木头';
+                } else if (resources.cement >= 15) {
+                    resources.cement -= 15;
+                    canExchange = true;
+                    costDescription = '15个水泥';
+                }
+            } else if (cardType === 'score') {
+                // 得分卡：15个任意材料
+                const totalResources = resources.gold + resources.wood + resources.cement;
+                if (totalResources >= 15) {
+                    let remaining = 15;
+                    if (resources.gold >= remaining) {
+                        resources.gold -= remaining;
+                        remaining = 0;
+                    } else {
+                        remaining -= resources.gold;
+                        resources.gold = 0;
+                    }
+                    if (remaining > 0 && resources.wood >= remaining) {
+                        resources.wood -= remaining;
+                        remaining = 0;
+                    } else if (remaining > 0) {
+                        remaining -= resources.wood;
+                        resources.wood = 0;
+                    }
+                    if (remaining > 0) {
+                        resources.cement -= remaining;
+                    }
+                    canExchange = true;
+                    costDescription = '15个材料';
+                }
+            }
+            
+            if (canExchange) {
+                gameState.cards[cardType]--;
+                cards[cardType]++;
+                const cardName = cardType === 'universal' ? '万能卡' : cardType === 'steal' ? '抢占卡' : '得分卡';
+                addLog(`${player === 'player' ? '玩家' : 'AI'}用${costDescription}兑换了1张${cardName}！`);
+                updateUI();
+            } else {
+                const requirement = cardType === 'universal' ? '10个相同材料' : 
+                                  cardType === 'steal' ? '15个相同材料' : '15个任意材料';
+                addLog(`材料不足！需要${requirement}才能兑换${cardType === 'universal' ? '万能卡' : cardType === 'steal' ? '抢占卡' : '得分卡'}`);
+            }
+        }
+        
+        // 使用功能卡
+        function useCard(cardType) {
+            if (gameState.hasUsedCard) {
+                addLog('本回合已经使用过功能卡了！');
+                return;
+            }
+            
+            const player = gameState.currentPlayer;
+            const cards = player === 'player' ? gameState.playerCards : gameState.aiCards;
+            
+            if (cards[cardType] <= 0) {
+                const cardName = cardType === 'universal' ? '万能卡' : cardType === 'steal' ? '抢占卡' : '得分卡';
+                addLog(`没有${cardName}可以使用！`);
+                return;
+            }
+            
+            cards[cardType]--;
+            gameState.hasUsedCard = true;
+            
+            if (cardType === 'universal') {
+                // 万能卡：可以执行任意建造操作
+                addLog('使用了万能卡！可以免费执行建造、升级或道路操作');
+                gameState.buildMode = 'universal';
+            } else if (cardType === 'steal') {
+                // 抢占卡：可以占领对方的据点或道路
+                addLog('使用了抢占卡！点击对方的据点或道路来占领（房子无法被占领）');
+                gameState.buildMode = 'steal';
+            } else if (cardType === 'score') {
+                // 得分卡：直接加1分
+                if (player === 'player') {
+                    gameState.playerScore += 1;
+                } else {
+                    gameState.aiScore += 1;
+                }
+                addLog(`使用了得分卡！${player === 'player' ? '玩家' : 'AI'}获得1分`);
+                if (checkWinCondition()) return;
+            }
+            
+            updateUI();
+        }
+        
+        // 分发资源
+        function distributeResources(tileIndex) {
+            const tileResource = gameState.tiles[tileIndex].resource;
+            
+            if (tileResource === 'empty') {
+                addLog('空白地不产出资源');
+                return;
+            }
+            
+            // 检查每个据点
+            for (let settlementId = 0; settlementId < 16; settlementId++) {
+                const settlement = gameState.settlements[settlementId];
+                if (settlement && settlementToTiles[settlementId].includes(tileIndex)) {
+                    const resourceCount = settlement.type === 'house' ? 2 : 1;
+                    
+                    if (settlement.owner === 'player') {
+                        gameState.playerResources[tileResource] += resourceCount;
+                        addLog(`玩家获得了 ${resourceCount}个 ${resourceNames[tileResource]}`);
+                    } else if (settlement.owner === 'ai') {
+                        gameState.aiResources[tileResource] += resourceCount;
+                        addLog(`AI获得了 ${resourceCount}个 ${resourceNames[tileResource]}`);
+                    }
+                }
+            }
+        }
+        
+        // 建造据点
+        function buildSettlement() {
+            if (gameState.playerResources.wood < 2) {
+                addLog('木头不足！需要2个木头建造据点');
+                return;
+            }
+            
+            gameState.buildMode = 'settlement';
+            addLog('请选择要建造据点的位置');
+            updateUI();
+        }
+        
+        function buildSettlementAt(settlementId) {
+            if (gameState.settlements[settlementId]) {
+                addLog('这个位置已经有建筑了！');
+                return;
+            }
+            
+            // 检查是否连接到玩家的道路
+            const connectedRoads = roadConnections.filter((road, index) => 
+                (road.from === settlementId || road.to === settlementId) && 
+                gameState.roads[index] === 'player'
+            );
+            
+            if (connectedRoads.length === 0) {
+                addLog('据点必须建在你的道路旁边！');
+                return;
+            }
+            
+            gameState.playerResources.wood -= 2;
+            gameState.settlements[settlementId] = {
+                owner: 'player',
+                type: 'settlement'
+            };
+            
+            updateSettlementDisplay(settlementId);
+            gameState.buildMode = null;
+            addLog('成功建造了一个据点！');
+            
+            if (checkWinCondition()) return;
+            updateUI();
+        }
+        
+        // 建造道路
+        function buildRoad() {
+            if (gameState.playerResources.cement < 2) {
+                addLog('水泥不足！需要2个水泥建造道路');
+                return;
+            }
+            
+            gameState.buildMode = 'road';
+            addLog('请选择要建造道路的位置');
+            updateUI();
+        }
+        
+        function buildRoadAt(roadId) {
+            if (gameState.roads[roadId]) {
+                addLog('这条道路已经被占领了！');
+                return;
+            }
+            
+            const road = roadConnections[roadId];
+            const hasSettlementConnection = gameState.settlements[road.from]?.owner === 'player' ||
+                                          gameState.settlements[road.to]?.owner === 'player';
+            
+            if (!hasSettlementConnection) {
+                addLog('道路必须连接到你的据点！');
+                return;
+            }
+            
+            gameState.playerResources.cement -= 2;
+            gameState.roads[roadId] = 'player';
+            
+            updateRoadDisplay(roadId);
+            gameState.buildMode = null;
+            addLog('成功建造了一条道路！');
+            
+            if (checkWinCondition()) return;
+            updateUI();
+        }
+        
+        // 升级据点
+        function upgradeSettlement() {
+            if (gameState.playerResources.gold < 2) {
+                addLog('金矿不足！需要2个金矿升级据点');
+                return;
+            }
+            
+            gameState.buildMode = 'upgrade';
+            addLog('请选择要升级的据点');
+            updateUI();
+        }
+        
+        function upgradeSettlementAt(settlementId) {
+            const settlement = gameState.settlements[settlementId];
+            if (!settlement || settlement.owner !== 'player') {
+                addLog('这里没有你的据点！');
+                return;
+            }
+            
+            if (settlement.type === 'house') {
+                addLog('这个据点已经是房子了！');
+                return;
+            }
+            
+            gameState.playerResources.gold -= 2;
+            gameState.settlements[settlementId].type = 'house';
+            
+            updateSettlementDisplay(settlementId);
+            gameState.buildMode = null;
+            addLog('成功升级为房子！现在可以获得双倍资源');
+            
+            if (checkWinCondition()) return;
+            updateUI();
+        }
+        
+        // 处理万能卡操作
+        function handleUniversalCardAction(targetId, type) {
+            if (type === 'settlement') {
+                if (gameState.settlements[targetId]) {
+                    // 升级据点
+                    if (gameState.settlements[targetId].owner === gameState.currentPlayer && 
+                        gameState.settlements[targetId].type === 'settlement') {
+                        gameState.settlements[targetId].type = 'house';
+                        updateSettlementDisplay(targetId);
+                        addLog('万能卡：成功升级为房子！');
+                        gameState.buildMode = null;
+                        if (checkWinCondition()) return;
+                        updateUI();
+                    } else {
+                        addLog('无法升级这个据点！');
+                    }
+                } else {
+                    // 建造据点
+                    const connectedRoads = roadConnections.filter((road, index) => 
+                        (road.from === targetId || road.to === targetId) && 
+                        gameState.roads[index] === gameState.currentPlayer
+                    );
+                    
+                    if (connectedRoads.length > 0) {
+                        gameState.settlements[targetId] = {
+                            owner: gameState.currentPlayer,
+                            type: 'settlement'
+                        };
+                        updateSettlementDisplay(targetId);
+                        addLog('万能卡：成功建造了据点！');
+                        gameState.buildMode = null;
+                        if (checkWinCondition()) return;
+                        updateUI();
+                    } else {
+                        addLog('据点必须建在你的道路旁边！');
+                    }
+                }
+            } else if (type === 'road') {
+                if (!gameState.roads[targetId]) {
+                    const road = roadConnections[targetId];
+                    const hasSettlementConnection = gameState.settlements[road.from]?.owner === gameState.currentPlayer ||
+                                                  gameState.settlements[road.to]?.owner === gameState.currentPlayer;
+                    
+                    if (hasSettlementConnection) {
+                        gameState.roads[targetId] = gameState.currentPlayer;
+                        updateRoadDisplay(targetId);
+                        addLog('万能卡：成功建造了道路！');
+                        gameState.buildMode = null;
+                        if (checkWinCondition()) return;
+                        updateUI();
+                    } else {
+                        addLog('道路必须连接到你的据点！');
+                    }
+                } else {
+                    addLog('这条道路已经被占领了！');
+                }
+            }
+        }
+        
+        // 处理抢占卡操作
+        function handleStealAction(targetId, type) {
+            const opponent = gameState.currentPlayer === 'player' ? 'ai' : 'player';
+            
+            if (type === 'settlement') {
+                const settlement = gameState.settlements[targetId];
+                if (settlement && settlement.owner === opponent) {
+                    if (settlement.type === 'house') {
+                        addLog('房子无法被抢占！');
+                        return;
+                    }
+                    
+                    gameState.settlements[targetId].owner = gameState.currentPlayer;
+                    updateSettlementDisplay(targetId);
+                    addLog(`抢占卡：成功抢占了对方的据点！`);
+                    gameState.buildMode = null;
+                    if (checkWinCondition()) return;
+                    updateUI();
+                } else {
+                    addLog('这里没有对方的据点可以抢占！');
+                }
+            } else if (type === 'road') {
+                if (gameState.roads[targetId] === opponent) {
+                    gameState.roads[targetId] = gameState.currentPlayer;
+                    updateRoadDisplay(targetId);
+                    addLog(`抢占卡：成功抢占了对方的道路！`);
+                    gameState.buildMode = null;
+                    if (checkWinCondition()) return;
+                    updateUI();
+                } else {
+                    addLog('这里没有对方的道路可以抢占！');
+                }
+            }
+        }
+        
+        // 跳过回合
+        function skipTurn() {
+            gameState.buildMode = null;
+            gameState.hasRolledDice = false;
+            gameState.hasUsedCard = false;
+            gameState.currentPlayer = 'ai';
+            gameState.turnCount++;
+            addLog('跳过了操作，轮到AI');
+            updateUI();
+            setTimeout(aiTurn, 1000);
+        }
+        
+        // AI回合
+        function aiTurn() {
+            // AI掷骰子
+            const dice = Math.floor(Math.random() * 9) + 1;
+            gameState.lastDice = dice;
+            gameState.hasUsedCard = false;
+            
+            document.querySelectorAll('.tile').forEach(tile => tile.classList.remove('active'));
+            document.querySelectorAll('.tile')[dice - 1].classList.add('active');
+            
+            distributeResources(dice - 1);
+            addLog(`🎲 AI掷出了 ${dice}！`);
+            
+            // AI尝试兑换和使用功能卡
+            setTimeout(() => {
+                aiTryExchangeCards();
+                setTimeout(() => {
+                    aiTryUseCards();
+                    setTimeout(() => {
+                        aiTryBuild();
+                        
+                        // 切换回玩家
+                        gameState.currentPlayer = 'player';
+                        gameState.hasRolledDice = false;
+                        gameState.hasUsedCard = false;
+                        gameState.turnCount++;
+                        addLog('轮到玩家，请掷骰子');
+                        updateUI();
+                    }, 1000);
+                }, 1000);
+            }, 1000);
+        }
+        
+        // AI尝试兑换功能卡
+        function aiTryExchangeCards() {
+            const resources = gameState.aiResources;
+            
+            // 优先兑换得分卡
+            if (gameState.cards.score > 0) {
+                const totalResources = resources.gold + resources.wood + resources.cement;
+                if (totalResources >= 15) {
+                    exchangeCard('score');
+                    return;
+                }
+            }
+            
+            // 尝试兑换抢占卡
+            if (gameState.cards.steal > 0) {
+                if (resources.gold >= 15 || resources.wood >= 15 || resources.cement >= 15) {
+                    exchangeCard('steal');
+                    return;
+                }
+            }
+            
+            // 尝试兑换万能卡
+            if (gameState.cards.universal > 0) {
+                if (resources.gold >= 10 || resources.wood >= 10 || resources.cement >= 10) {
+                    exchangeCard('universal');
+                    return;
+                }
+            }
+        }
+        
+        // AI尝试使用功能卡
+        function aiTryUseCards() {
+            if (gameState.hasUsedCard) return;
+            
+            const cards = gameState.aiCards;
+            
+            // 优先使用得分卡
+            if (cards.score > 0) {
+                useCard('score');
+                return;
+            }
+            
+            // 尝试使用抢占卡
+            if (cards.steal > 0) {
+                // 寻找可以抢占的目标
+                let canSteal = false;
+                
+                // 检查玩家的据点（非房子）
+                for (let i = 0; i < 16; i++) {
+                    const settlement = gameState.settlements[i];
+                    if (settlement && settlement.owner === 'player' && settlement.type === 'settlement') {
+                        canSteal = true;
+                        break;
+                    }
+                }
+                
+                // 检查玩家的道路
+                if (!canSteal) {
+                    Object.values(gameState.roads).forEach(owner => {
+                        if (owner === 'player') {
+                            canSteal = true;
+                        }
+                    });
+                }
+                
+                if (canSteal) {
+                    useCard('steal');
+                    // AI执行抢占逻辑
+                    setTimeout(() => {
+                        aiExecuteSteal();
+                    }, 500);
+                    return;
+                }
+            }
+            
+            // 尝试使用万能卡
+            if (cards.universal > 0) {
+                useCard('universal');
+                // AI执行万能卡逻辑
+                setTimeout(() => {
+                    aiExecuteUniversal();
+                }, 500);
+                return;
+            }
+        }
+        
+        // AI执行抢占操作
+        function aiExecuteSteal() {
+            const targets = [];
+            
+            // 收集可抢占的据点
+            for (let i = 0; i < 16; i++) {
+                const settlement = gameState.settlements[i];
+                if (settlement && settlement.owner === 'player' && settlement.type === 'settlement') {
+                    targets.push({ id: i, type: 'settlement' });
+                }
+            }
+            
+            // 收集可抢占的道路
+            roadConnections.forEach((road, index) => {
+                if (gameState.roads[index] === 'player') {
+                    targets.push({ id: index, type: 'road' });
+                }
+            });
+            
+            if (targets.length > 0) {
+                const chosen = targets[Math.floor(Math.random() * targets.length)];
+                handleStealAction(chosen.id, chosen.type);
+            }
+        }
+        
+        // AI执行万能卡操作
+        function aiExecuteUniversal() {
+            // 优先升级据点
+            for (let i = 0; i < 16; i++) {
+                const settlement = gameState.settlements[i];
+                if (settlement && settlement.owner === 'ai' && settlement.type === 'settlement') {
+                    handleUniversalCardAction(i, 'settlement');
+                    return;
+                }
+            }
+            
+            // 尝试建造据点
+            for (let i = 0; i < 16; i++) {
+                if (!gameState.settlements[i]) {
+                    const connectedRoads = roadConnections.filter((road, index) => 
+                        (road.from === i || road.to === i) && 
+                        gameState.roads[index] === 'ai'
+                    );
+                    if (connectedRoads.length > 0) {
+                        handleUniversalCardAction(i, 'settlement');
+                        return;
+                    }
+                }
+            }
+            
+            // 尝试建造道路
+            roadConnections.forEach((road, index) => {
+                if (!gameState.roads[index]) {
+                    const hasSettlementConnection = gameState.settlements[road.from]?.owner === 'ai' ||
+                                                  gameState.settlements[road.to]?.owner === 'ai';
+                    if (hasSettlementConnection) {
+                        handleUniversalCardAction(index, 'road');
+                        return;
+                    }
+                }
+            });
+        }
+        
+        // AI尝试建造
+        function aiTryBuild() {
+            // 尝试升级
+            if (gameState.aiResources.gold >= 2) {
+                for (let i = 0; i < 16; i++) {
+                    const settlement = gameState.settlements[i];
+                    if (settlement && settlement.owner === 'ai' && settlement.type === 'settlement') {
+                        gameState.aiResources.gold -= 2;
+                        gameState.settlements[i].type = 'house';
+                        updateSettlementDisplay(i);
+                        addLog('AI升级了一个据点为房子');
+                        if (checkWinCondition()) return;
+                        return;
+                    }
+                }
+            }
+            
+            // 尝试建造据点
+            if (gameState.aiResources.wood >= 2) {
+                const availableSettlements = [];
+                for (let i = 0; i < 16; i++) {
+                    if (!gameState.settlements[i]) {
+                        const connectedRoads = roadConnections.filter((road, index) => 
+                            (road.from === i || road.to === i) && 
+                            gameState.roads[index] === 'ai'
+                        );
+                        if (connectedRoads.length > 0) {
+                            availableSettlements.push(i);
+                        }
+                    }
+                }
+                
+                if (availableSettlements.length > 0) {
+                    const chosen = availableSettlements[Math.floor(Math.random() * availableSettlements.length)];
+                    gameState.aiResources.wood -= 2;
+                    gameState.settlements[chosen] = {
+                        owner: 'ai',
+                        type: 'settlement'
+                    };
+                    updateSettlementDisplay(chosen);
+                    addLog('AI建造了一个据点');
+                    if (checkWinCondition()) return;
+                    return;
+                }
+            }
+            
+            // 尝试建造道路
+            if (gameState.aiResources.cement >= 2) {
+                const availableRoads = [];
+                roadConnections.forEach((road, index) => {
+                    if (!gameState.roads[index]) {
+                        const hasSettlementConnection = gameState.settlements[road.from]?.owner === 'ai' ||
+                                                      gameState.settlements[road.to]?.owner === 'ai';
+                        if (hasSettlementConnection) {
+                            availableRoads.push(index);
+                        }
+                    }
+                });
+                
+                if (availableRoads.length > 0) {
+                    const chosen = availableRoads[Math.floor(Math.random() * availableRoads.length)];
+                    gameState.aiResources.cement -= 2;
+                    gameState.roads[chosen] = 'ai';
+                    updateRoadDisplay(chosen);
+                    addLog('AI建造了一条道路');
+                    if (checkWinCondition()) return;
+                    return;
+                }
+            }
+            
+            addLog('AI没有进行任何建造');
+        }
+        
+        // 更新据点显示
+        function updateSettlementDisplay(settlementId) {
+            const element = document.querySelector(`[data-id="${settlementId}"].settlement`);
+            const settlement = gameState.settlements[settlementId];
+            
+            if (settlement) {
+                element.className = `settlement ${settlement.owner}`;
+                if (settlement.type === 'house') {
+                    element.classList.add('house');
+                }
+                element.textContent = '';
+            }
+        }
+        
+        // 更新道路显示
+        function updateRoadDisplay(roadId) {
+            const element = document.querySelector(`[data-id="${roadId}"].road`);
+            const owner = gameState.roads[roadId];
+            
+            if (owner) {
+                element.className = `road ${roadConnections[roadId].type} ${owner}`;
+            }
+        }
+        
+        // 更新阶段指示器
+        function updatePhaseIndicator() {
+            const indicator = document.getElementById('phaseIndicator');
+            if (gameState.phase === 'setup') {
+                indicator.textContent = `初始放置阶段 - 回合 ${Math.ceil(gameState.setupRound / 2)} - ${gameState.currentPlayer === 'player' ? '玩家' : 'AI'}`;
+            } else {
+                indicator.textContent = `游戏进行中 - 回合 ${gameState.turnCount} - ${gameState.currentPlayer === 'player' ? '玩家' : 'AI'}`;
+            }
+        }
+        
+        // 更新UI
+        function updateUI() {
+            updatePhaseIndicator();
+            
+            document.getElementById('currentPlayer').textContent = 
+                `当前玩家: ${gameState.currentPlayer === 'player' ? '玩家 (红色)' : 'AI (蓝色)'}`;
+            
+            document.getElementById('turnCount').textContent = gameState.turnCount;
+            document.getElementById('gamePhase').textContent = gameState.phase === 'setup' ? '初始放置' : '正常游戏';
+            document.getElementById('lastDice').textContent = gameState.lastDice || '-';
+            
+            // 更新资源
+            document.getElementById('playerGold').textContent = gameState.playerResources.gold;
+            document.getElementById('playerWood').textContent = gameState.playerResources.wood;
+            document.getElementById('playerCement').textContent = gameState.playerResources.cement;
+            
+            // 更新功能卡显示
+            document.getElementById('playerUniversalCards').textContent = gameState.playerCards.universal;
+            document.getElementById('playerStealCards').textContent = gameState.playerCards.steal;
+            document.getElementById('playerScoreCards').textContent = gameState.playerCards.score;
+            
+            document.getElementById('aiUniversalCards').textContent = gameState.aiCards.universal;
+            document.getElementById('aiStealCards').textContent = gameState.aiCards.steal;
+            document.getElementById('aiScoreCards').textContent = gameState.aiCards.score;
+            
+            document.getElementById('remainingUniversal').textContent = gameState.cards.universal;
+            document.getElementById('remainingSteal').textContent = gameState.cards.steal;
+            document.getElementById('remainingScore').textContent = gameState.cards.score;
+            
+            // 统计建筑
+            let playerSettlements = 0, playerHouses = 0, playerRoads = 0;
+            let aiSettlements = 0, aiRoads = 0;
+            
+            Object.values(gameState.settlements).forEach(s => {
+                if (s.owner === 'player') {
+                    if (s.type === 'house') playerHouses++;
+                    else playerSettlements++;
+                } else if (s.owner === 'ai') {
+                    aiSettlements++;
+                }
+            });
+            
+            Object.values(gameState.roads).forEach(owner => {
+                if (owner === 'player') playerRoads++;
+                else if (owner === 'ai') aiRoads++;
+            });
+            
+            document.getElementById('playerSettlements').textContent = playerSettlements;
+            document.getElementById('playerHouses').textContent = playerHouses;
+            document.getElementById('playerRoads').textContent = playerRoads;
+            document.getElementById('aiSettlements').textContent = aiSettlements;
+            document.getElementById('aiRoads').textContent = aiRoads;
+            
+            // 更新得分
+            gameState.playerScore = calculateScore('player');
+            gameState.aiScore = calculateScore('ai');
+            document.getElementById('playerScore').textContent = gameState.playerScore;
+            document.getElementById('aiScore').textContent = gameState.aiScore;
+            
+            // 控制按钮显示
+            const isPlayerTurn = gameState.currentPlayer === 'player' && gameState.phase === 'playing' && !gameState.gameWon;
+            document.getElementById('rollDiceBtn').style.display = isPlayerTurn && !gameState.buildMode && !gameState.hasRolledDice ? 'inline-block' : 'none';
+            document.getElementById('buildSettlementBtn').style.display = isPlayerTurn && gameState.hasRolledDice ? 'inline-block' : 'none';
+            document.getElementById('buildRoadBtn').style.display = isPlayerTurn && gameState.hasRolledDice ? 'inline-block' : 'none';
+            document.getElementById('upgradeBtn').style.display = isPlayerTurn && gameState.hasRolledDice ? 'inline-block' : 'none';
+            document.getElementById('skipBtn').style.display = isPlayerTurn && gameState.hasRolledDice ? 'inline-block' : 'none';
+            
+            // 功能卡控制区显示
+            document.getElementById('cardControls').style.display = isPlayerTurn && gameState.hasRolledDice ? 'block' : 'none';
+            
+            // 更新按钮状态
+            document.getElementById('buildSettlementBtn').disabled = gameState.playerResources.wood < 2 || gameState.buildMode === 'settlement';
+            document.getElementById('buildRoadBtn').disabled = gameState.playerResources.cement < 2 || gameState.buildMode === 'road';
+            document.getElementById('upgradeBtn').disabled = gameState.playerResources.gold < 2 || gameState.buildMode === 'upgrade';
+            
+            // 更新功能卡按钮状态
+            updateCardButtonStates();
+        }
+        
+        // 更新功能卡按钮状态
+        function updateCardButtonStates() {
+            const resources = gameState.playerResources;
+            const cards = gameState.playerCards;
+            
+            // 兑换按钮状态
+            const canExchangeUniversal = gameState.cards.universal > 0 && 
+                (resources.gold >= 10 || resources.wood >= 10 || resources.cement >= 10);
+            const canExchangeSteal = gameState.cards.steal > 0 && 
+                (resources.gold >= 15 || resources.wood >= 15 || resources.cement >= 15);
+            const canExchangeScore = gameState.cards.score > 0 && 
+                (resources.gold + resources.wood + resources.cement >= 15);
+            
+            document.getElementById('exchangeUniversalBtn').disabled = !canExchangeUniversal;
+            document.getElementById('exchangeStealBtn').disabled = !canExchangeSteal;
+            document.getElementById('exchangeScoreBtn').disabled = !canExchangeScore;
+            
+            // 使用按钮状态
+            document.getElementById('useUniversalBtn').disabled = cards.universal <= 0 || gameState.hasUsedCard;
+            document.getElementById('useStealBtn').disabled = cards.steal <= 0 || gameState.hasUsedCard;
+            document.getElementById('useScoreBtn').disabled = cards.score <= 0 || gameState.hasUsedCard;
+        }
+        
+        // 添加日志
+        function addLog(message) {
+            const log = document.getElementById('gameLog');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.textContent = `[回合${gameState.turnCount}] ${message}`;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+        
+        // 重置游戏
+        function resetGame() {
+            gameState = {
+                currentPlayer: 'player',
+                phase: 'setup',
+                turnCount: 1,
+                setupRound: 1,
+                setupActions: { settlement: false, road: false },
+                playerResources: { gold: 0, wood: 0, cement: 0 },
+                aiResources: { gold: 0, wood: 0, cement: 0 },
+                settlements: {},
+                roads: {},
+                tiles: [],
+                lastDice: null,
+                buildMode: null,
+                hasRolledDice: false,
+                playerScore: 0,
+                aiScore: 0,
+                gameWon: false,
+                // 重置功能卡系统
+                cards: {
+                    universal: 5,
+                    steal: 5,
+                    score: 5
+                },
+                playerCards: {
+                    universal: 0,
+                    steal: 0,
+                    score: 0
+                },
+                aiCards: {
+                    universal: 0,
+                    steal: 0,
+                    score: 0
+                },
+                hasUsedCard: false
+            };
+            
+            // 重置阶段指示器样式
+            document.getElementById('phaseIndicator').style.background = '#3498db';
+            document.getElementById('phaseIndicator').textContent = '准备开始游戏';
+            
+            // 显示开始游戏按钮
+            document.getElementById('startGameBtn').style.display = 'inline-block';
+            
+            // 清空游戏板
+            document.getElementById('gameBoard').innerHTML = '';
+            
+            document.getElementById('gameLog').innerHTML = '<div class="log-entry">游戏重置完成！点击开始游戏。</div>';
+            updateUI();
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9749617ce0e504cc',t:'MTc1NjEwNjk5Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
